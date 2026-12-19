@@ -10,6 +10,9 @@
 #    serves `<path>.br` / `<path>.gz` to browsers and 404s without them.
 # 4. The mail templates are what funcd/email/src compiles to (MJML); SKIP when
 #    funcd/email has no node_modules (run `npm ci` there).
+# 5. rauthy still stamps a client without a theme of its own with the build
+#    time: app.html compares the page's theme_ts with it to tell a client's own
+#    theme from rauthy's default.
 set -euo pipefail
 
 UPSTREAM="${1:?usage: funcd/check.sh <upstream-tag>}"
@@ -76,6 +79,13 @@ while IFS= read -r f; do
         fail=1
     fi
 done < <(git diff --name-only --diff-filter=A "$UPSTREAM"...HEAD -- frontend/static/assets)
+
+theme=src/data/src/entity/theme.rs
+if ! grep -qF 'last_update: BUILD_TIME.timestamp(),' "$theme" ||
+    ! grep -qF 'Ok(Self::find_with_default(client_id).await?.last_update)' "$theme"; then
+    echo "$theme no longer gives a client without a theme the build time: see frontend/src/app.html"
+    fail=1
+fi
 
 if [ -d funcd/email/node_modules ] && command -v node >/dev/null; then
     if ! node funcd/email/build.mjs --check; then

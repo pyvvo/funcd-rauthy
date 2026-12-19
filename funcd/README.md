@@ -7,7 +7,15 @@ rauthy with every user-facing page in funcd's look. The `funcd-ui` branch is an 
 
 - **Design layer**: `frontend/src/css/funcd.css` holds funcd-frontend's tokens (`mantine.theme.ts`:
   primary `#6c5ce7`, primary-tinted neutrals, radius scale; `theme.css`: the page tint) and re-expresses
-  every rauthy theme variable in them, so the admin UI gets funcd colors too. Roboto ships self-hosted.
+  every rauthy theme variable in them. That is funcd's look, the default: it outranks the theme CSS that
+  rauthy serves on every page whose client has no theme of its own, and always in the admin UI and on
+  rauthy's own pages (client `rauthy`), so a theme set for `rauthy`, upstream's fallback for every
+  client, shows on no page. A client with its own theme (`PUT /auth/v1/theme/{client_id}`)
+  shows it on its login page, in light and dark: `app.html` sets `data-theme-source="client"` on the
+  body, the theme's variables apply as served, and the funcd tokens are derived from them, so the funcd
+  shell takes the client's colors and border radius. rauthy stamps a client without a theme with the
+  build time (`ThemeCssFull::find_theme_ts`); that is how the page tells the two apart, and the guard
+  checks that it still does. Roboto ships self-hosted.
 - **Shell**: `frontend/src/lib/funcd/FuncdAuthShell.svelte` draws funcd's header (the mark and the
   wordmark in the text color, as on the docs site; a feature pill for language and theme) and one card.
 - **Pages in the shell**: login (`oidc/authorize`), registration, password-reset request, password set /
@@ -33,8 +41,9 @@ Each page keeps upstream's instance `<script>` byte-identical; funcd's imports s
 ```
 
 It fails on a changed file outside the allowlist, on any drift of a page's instance script from the
-tag, and on an added static asset without `.br`/`.gz` siblings (rauthy serves the precompressed file
-to browsers and returns 404 without it).
+tag, on an added static asset without `.br`/`.gz` siblings (rauthy serves the precompressed file
+to browsers and returns 404 without it), and when rauthy no longer stamps a client without a theme
+with the build time, which `app.html` relies on.
 
 ## Build
 
@@ -115,7 +124,8 @@ cd frontend && npm ci && npm run dev
 Open `http://localhost:5173/auth/v1/account`; the dev admin is in `config.toml`, and mailpit shows the
 mails at `http://localhost:8025`. Vite proxies
 `/auth/v1/dev` by prefix, so `/auth/v1/device` comes from the backend's build: run `just build-ui`
-and rebuild the backend to see a change there.
+and rebuild the backend to see a change there. Vite serves `app.html` without askama, so it always
+shows funcd's look; a client's own theme shows only on the pages the backend serves.
 
 ## Mails
 

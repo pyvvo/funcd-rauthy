@@ -8,11 +8,16 @@
  * label 14px/500, error red-6 / red-8).
  *
  * 1. Roboto, self-hosted (static/assets/fonts, from @fontsource/roboto).
- * 2. `--fd-*` tokens, light and dark.
- * 3. Every rauthy theme variable re-expressed in funcd values, so no rauthy
- *    color survives anywhere (auth pages, account, admin) and the per-client
- *    theme CSS the backend injects (`body`, `.theme-dark`, `.theme-light`) is
- *    always outranked: each rule below carries one more level of specificity.
+ * 2. funcd's look: the `--fd-*` tokens, light and dark, and every rauthy theme
+ *    variable re-expressed in funcd values. It holds on every page whose client
+ *    has no theme of its own, and always in the admin UI and on rauthy's own
+ *    pages: each rule carries one more level of specificity than the theme CSS
+ *    the backend injects (`body`, `.theme-dark`, `.theme-light`).
+ * 3. A client's own theme (`PUT /auth/v1/theme/{client_id}`), on its login
+ *    page: `app.html` sets `data-theme-source="client"` on the body, the rules
+ *    of 2 step aside, the theme's variables apply as served, and the `--fd-*`
+ *    tokens are derived from them, so the funcd shell takes the client's colors
+ *    and border radius.
  */
 
 @font-face {
@@ -44,11 +49,15 @@
     src: url('/auth/v1/assets/fonts/roboto-latin-700-normal.woff2') format('woff2');
 }
 
-/* ---- light (default) ---------------------------------------------------- */
-html body,
-html body.theme-light {
-    /* funcd tokens */
+html body {
     --fd-font: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--fd-font);
+}
+
+/* ---- light (default) ---------------------------------------------------- */
+html body:not([data-theme-source='client']),
+html body.theme-light:not([data-theme-source='client']) {
+    /* funcd tokens */
     --fd-page: #f5f6fe; /* lighten(primary-1, 0.7): the page of the ui theme (theme.css) and fleet */
     --fd-surface: #ffffff;
     --fd-text: #2a2839; /* gray-9 */
@@ -99,12 +108,10 @@ html body.theme-light {
     --theme-sun: #838290;
     --theme-moon: #838290;
     --border-radius: 8px;
-
-    font-family: var(--fd-font);
 }
 
 /* ---- dark ----------------------------------------------------------------- */
-html body.theme-dark {
+html body.theme-dark:not([data-theme-source='client']) {
     --fd-page: #171621; /* dark-8, "the page on 8" */
     --fd-surface: #1f1d29; /* dark-7, "surfaces on 7" */
     --fd-text: #c6c6ca; /* dark-0 */
@@ -146,7 +153,7 @@ html body.theme-dark {
 }
 
 @media (prefers-color-scheme: dark) {
-    html body:not(.theme-light) {
+    html body:not(.theme-light):not([data-theme-source='client']) {
         --fd-page: #171621;
         --fd-surface: #1f1d29;
         --fd-text: #c6c6ca;
@@ -188,6 +195,96 @@ html body.theme-dark {
     }
 }
 
+/* ---- a client's own theme --------------------------------------------------
+ * The theme's variables apply as served; the funcd tokens follow them. The
+ * mixes put funcd's own variables back near the tokens above, so a theme that
+ * changes only `action` and `accent` keeps funcd's neutrals.
+ */
+html body[data-theme-source='client'] {
+    --fd-page: color-mix(in srgb, hsl(var(--bg)) 94%, hsl(var(--action)));
+    --fd-surface: hsl(var(--bg));
+    --fd-text: hsl(var(--text));
+    --fd-text-high: hsl(var(--text-high));
+    --fd-dimmed: color-mix(in srgb, hsl(var(--text)) 58%, hsl(var(--bg)));
+    --fd-border: color-mix(in srgb, hsl(var(--text)) 25%, hsl(var(--bg)));
+    --fd-divider: color-mix(in srgb, hsl(var(--text)) 18%, hsl(var(--bg)));
+    --fd-hover: color-mix(in srgb, hsl(var(--bg-high)) 67%, hsl(var(--bg)));
+    --fd-input-bg: var(--fd-surface);
+    --fd-placeholder: color-mix(in srgb, hsl(var(--text)) 39%, hsl(var(--bg)));
+    --fd-icon: var(--fd-placeholder);
+    --fd-icon-hover: var(--fd-dimmed);
+    --fd-primary: hsl(var(--action));
+    --fd-primary-hover: color-mix(in srgb, hsl(var(--action)) 80%, #ffffff);
+    --fd-primary-active: color-mix(in srgb, hsl(var(--action)) 85%, #000000);
+    --fd-primary-soft: hsl(var(--action) / 0.12);
+    --fd-primary-2: hsl(var(--action) / 0.3);
+    --fd-primary-4: color-mix(in srgb, hsl(var(--action)) 55%, #ffffff);
+    --fd-on-primary: var(--btn-text);
+    --fd-anchor: hsl(var(--action));
+    --fd-error: hsl(var(--error));
+    --fd-error-soft: hsl(var(--error) / 0.08);
+    --fd-disabled-bg: hsl(var(--bg-high));
+    --fd-disabled-fg: var(--fd-border);
+    --fd-shadow-card: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);
+    --fd-shadow-bar: 0 0 21px 0 #5f5f5f1a;
+    /* funcd's scale is 4 / 8 / 12 / 20 around rauthy's 8px */
+    --fd-radius-sm: calc(var(--border-radius) * 0.5);
+    --fd-radius-md: var(--border-radius);
+    --fd-radius-lg: calc(var(--border-radius) * 1.5);
+    --fd-radius-xl: calc(var(--border-radius) * 2.5);
+    --fd-pill-list-bg: var(--fd-surface);
+    --fd-pill-list-shadow: -4px 2px 15px -2px var(--fd-divider);
+    --fd-pill-text: color-mix(in srgb, hsl(var(--text)) 83%, hsl(var(--bg)));
+    --fd-pill-hover: var(--fd-hover);
+    --fd-pill-active-bg: hsl(var(--action) / 0.08);
+    --fd-pill-active-hover: hsl(var(--action) / 0.12);
+    --fd-pill-active-text: hsl(var(--action));
+}
+
+html body.theme-dark[data-theme-source='client'] {
+    --fd-page: color-mix(in srgb, hsl(var(--bg)) 75%, #000000);
+    --fd-dimmed: color-mix(in srgb, hsl(var(--text)) 65%, hsl(var(--bg)));
+    --fd-border: color-mix(in srgb, hsl(var(--text)) 18%, hsl(var(--bg)));
+    --fd-hover: color-mix(in srgb, hsl(var(--bg-high)) 47%, hsl(var(--bg)));
+    --fd-input-bg: var(--fd-hover);
+    --fd-icon: var(--fd-dimmed);
+    --fd-icon-hover: var(--fd-text);
+    --fd-primary-soft: hsl(var(--action) / 0.15);
+    --fd-error-soft: hsl(var(--error) / 0.15);
+    --fd-disabled-bg: var(--fd-hover);
+    --fd-disabled-fg: var(--fd-dimmed);
+    --fd-shadow-card: 0 0 21px 0 rgba(0, 0, 0, 0.35);
+    --fd-shadow-bar: 0 0 21px 0 rgba(0, 0, 0, 0.35);
+    --fd-pill-list-shadow: -1px 0 28px -12px var(--fd-surface);
+    --fd-pill-text: var(--fd-dimmed);
+    --fd-pill-active-bg: hsl(var(--action));
+    --fd-pill-active-hover: hsl(var(--action));
+    --fd-pill-active-text: var(--btn-text);
+}
+
+@media (prefers-color-scheme: dark) {
+    html body:not(.theme-light)[data-theme-source='client'] {
+        --fd-page: color-mix(in srgb, hsl(var(--bg)) 75%, #000000);
+        --fd-dimmed: color-mix(in srgb, hsl(var(--text)) 65%, hsl(var(--bg)));
+        --fd-border: color-mix(in srgb, hsl(var(--text)) 18%, hsl(var(--bg)));
+        --fd-hover: color-mix(in srgb, hsl(var(--bg-high)) 47%, hsl(var(--bg)));
+        --fd-input-bg: var(--fd-hover);
+        --fd-icon: var(--fd-dimmed);
+        --fd-icon-hover: var(--fd-text);
+        --fd-primary-soft: hsl(var(--action) / 0.15);
+        --fd-error-soft: hsl(var(--error) / 0.15);
+        --fd-disabled-bg: var(--fd-hover);
+        --fd-disabled-fg: var(--fd-dimmed);
+        --fd-shadow-card: 0 0 21px 0 rgba(0, 0, 0, 0.35);
+        --fd-shadow-bar: 0 0 21px 0 rgba(0, 0, 0, 0.35);
+        --fd-pill-list-shadow: -1px 0 28px -12px var(--fd-surface);
+        --fd-pill-text: var(--fd-dimmed);
+        --fd-pill-active-bg: hsl(var(--action));
+        --fd-pill-active-hover: hsl(var(--action));
+        --fd-pill-active-text: var(--btn-text);
+    }
+}
+
 /* rauthy's rounded label/button typeface is part of its theme: funcd uses Roboto everywhere */
 html body .font-label,
 html body .font-default {
@@ -197,4 +294,8 @@ html body .font-default {
 html body ::selection {
     color: #ffffff;
     background: var(--fd-primary);
+}
+
+html body[data-theme-source='client'] ::selection {
+    color: var(--fd-on-primary);
 }

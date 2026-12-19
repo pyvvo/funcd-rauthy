@@ -10,7 +10,14 @@
         <link rel="stylesheet" href="/auth/v1/theme/{{client_id}}/{{theme_ts}}" />
         %sveltekit.head%
     </head>
-    <body>
+    <!--
+        Changed by the funcd Authors: data-theme-source tells funcd.css whether the page's client
+        has a theme of its own. rauthy stamps a client without one with the build time
+        (ThemeCssFull::find_theme_ts), and its own pages (client rauthy) keep funcd's look.
+    -->
+    <body
+        data-theme-source='{% if client_id != "rauthy" && theme_ts != rauthy_common::constants::BUILD_TIME.timestamp() %}client{% else %}funcd{% endif %}'
+    >
         <div class="hidden" aria-hidden="true">
             {%- for tpl in templates -%}
             <template id="{{ tpl.id() }}">{{ tpl.inner()|safe }}</template>
