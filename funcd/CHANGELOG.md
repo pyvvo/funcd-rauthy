@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.1.1...funcd-rauthy-v0.2.0) (2026-12-19)
+
+
+### Features
+
+* **ui:** show a client's own theme on its login page ([#8](https://github.com/pyvvo/funcd-rauthy/issues/8)) ([cb6b3b5](https://github.com/pyvvo/funcd-rauthy/commit/cb6b3b5be4181292931ddf03c95de32f2dfd4148)), refs [#7](https://github.com/pyvvo/funcd-rauthy/issues/7)
+
 ## [0.1.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.1.0...funcd-rauthy-v0.1.1) (2026-11-19)
 
 
