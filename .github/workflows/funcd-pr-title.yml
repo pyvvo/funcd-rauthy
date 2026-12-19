@@ -2,8 +2,10 @@ name: funcd PR title
 
 # PRs are squash-merged with the PR title as the commit message, so that title is what
 # release-please reads for the changelog and the next version.
+# It runs on pull_request, not pull_request_target, which GitHub blocks on public repositories by
+# default: reading the title needs no secret and no write access.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
