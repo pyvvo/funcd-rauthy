@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.2.0...funcd-rauthy-v0.2.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ui:** show a client's own logo in its login page's header ([#11](https://github.com/pyvvo/funcd-rauthy/issues/11)) ([c450ff6](https://github.com/pyvvo/funcd-rauthy/commit/c450ff6eded8dc2aa7a18aff0e204c23ed7bef29))
+
 ## [0.2.0](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.1.1...funcd-rauthy-v0.2.0) (2026-12-19)
 
 
