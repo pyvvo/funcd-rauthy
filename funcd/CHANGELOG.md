@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.2.1...funcd-rauthy-v0.3.0) (2026-12-20)
+
+
+### Features
+
+* **ui:** rauthy's own pages show its own client's logo and theme ([#13](https://github.com/pyvvo/funcd-rauthy/issues/13)) ([8c64bb9](https://github.com/pyvvo/funcd-rauthy/commit/8c64bb973db7a1dfe5138de69c1c3cfe2715fb08))
+
 ## [0.2.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.2.0...funcd-rauthy-v0.2.1) (2026-12-20)
 
 
