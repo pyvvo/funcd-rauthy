@@ -592,7 +592,7 @@
 
 <svelte:head>
     <title
-        >Login: {clientId === 'rauthy'
+        >{t?.authorize.login || 'Login'}: {clientId === 'rauthy'
             ? t?.account.account || 'User Account'
             : clientName || clientId}</title
     >
