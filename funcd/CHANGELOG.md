@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.4.0...funcd-rauthy-v0.4.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ui:** the login page's tab title says Login in the page's language ([#20](https://github.com/pyvvo/funcd-rauthy/issues/20)) ([058f959](https://github.com/pyvvo/funcd-rauthy/commit/058f959c1da987956386c7b793f4108763ce46a7))
+
 ## [0.4.0](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.3.1...funcd-rauthy-v0.4.0) (2026-12-20)
 
 
