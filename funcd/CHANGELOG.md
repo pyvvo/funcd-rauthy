@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.3.0...funcd-rauthy-v0.3.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ui:** the tab icon and title follow the page's branding ([#15](https://github.com/pyvvo/funcd-rauthy/issues/15)) ([397e7e4](https://github.com/pyvvo/funcd-rauthy/commit/397e7e4b577ddfb6e03ce482d3e02341643df946))
+
 ## [0.3.0](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.2.1...funcd-rauthy-v0.3.0) (2026-12-20)
 
 
