@@ -616,6 +616,8 @@
     subtitle={clientName || clientId}
     homeHref={clientUriNormalized || undefined}
     homeLabel="Client Home Page"
+    {clientId}
+    {clientLogoUpdated}
 >
     {#if mfaPurpose}
         {#if mfaKind == 'webauthn'}

@@ -18,6 +18,11 @@ rauthy with every user-facing page in funcd's look. The `funcd-ui` branch is an 
   checks that it still does. Roboto ships self-hosted.
 - **Shell**: `frontend/src/lib/funcd/FuncdAuthShell.svelte` draws funcd's header (the mark and the
   wordmark in the text color, as on the docs site; a feature pill for language and theme) and one card.
+  On a login page whose client has a logo of its own (`PUT /auth/v1/clients/{id}/logo`), the client's
+  logo takes the place of funcd's mark and wordmark; a client without one, and rauthy's own pages, keep
+  funcd's. rauthy leaves the page's logo timestamp empty for a client without a logo (its logo route
+  would answer with rauthy's), so the shell asks for the logo only when the timestamp is set, and
+  `app.html` copies it on the body so funcd's logo stays unseen until the client's is drawn.
 - **Pages in the shell**: login (`oidc/authorize`), registration, password-reset request, password set /
   activation, e-mail change confirmation, home, logout, device authorization, login revoke, the error
   pages (`lib/Error.svelte`), the OIDC and upstream-provider callbacks, and the account dashboard. The
@@ -42,8 +47,9 @@ Each page keeps upstream's instance `<script>` byte-identical; funcd's imports s
 
 It fails on a changed file outside the allowlist, on any drift of a page's instance script from the
 tag, on an added static asset without `.br`/`.gz` siblings (rauthy serves the precompressed file
-to browsers and returns 404 without it), and when rauthy no longer stamps a client without a theme
-with the build time, which `app.html` relies on.
+to browsers and returns 404 without it), when rauthy no longer stamps a client without a theme
+with the build time, which `app.html` relies on, and when the login page's logo timestamp may no
+longer be empty for a client without a logo, which the shell relies on.
 
 ## Build
 
