@@ -4,12 +4,30 @@ use actix_web::http::header::VARY;
 use actix_web::{HttpRequest, HttpResponse, get, web};
 use rauthy_common::utils::real_ip_from_req;
 use rauthy_data::entity::ip_blacklist::IpBlacklist;
+use rauthy_data::entity::logos::Logo;
 use rauthy_data::entity::theme::ThemeCssFull;
 use rauthy_data::html::HtmlCached;
 use rauthy_data::rauthy_config::RauthyConfig;
 use rauthy_error::ErrorResponse;
 use std::borrow::Cow;
 use std::time::Duration;
+
+// Changed by the funcd Authors: the logo at the address rauthy's emails name is rauthy's own client's, the logo of
+// rauthy's own pages, when it is a raster image, else funcd's lockup (funcd/README.md).
+#[get("/assets/funcd-email.png")]
+pub async fn get_funcd_email_logo() -> HttpResponse {
+    let png = match Logo::email_png("rauthy").await {
+        Some(png) => png,
+        None => match Assets::get("assets/funcd-email.png") {
+            Some(content) => content.data.into_owned(),
+            None => return HttpResponse::NotFound().finish(),
+        },
+    };
+    HttpResponse::Ok()
+        .insert_header(("cache-control", "max-age=3600, public"))
+        .content_type("image/png")
+        .body(png)
+}
 
 #[get("/{_:.*}")]
 pub async fn get_static_assets(
