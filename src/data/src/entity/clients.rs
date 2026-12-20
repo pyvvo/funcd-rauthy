@@ -1700,16 +1700,34 @@ impl Client {
     }
 }
 
-/// Validates a dynamic-client redirect URI.
-/// Rejects backchannel callbacks for dynamic clients.
-fn validate_no_backchannel_logout_uri(opt: &Option<String>) -> Result<(), ErrorResponse> {
-    if opt.is_some() {
-        return Err(ErrorResponse::new(
+/// funcd's path for back-channel logout tokens (funcd ADR-0377).
+const FUNCD_BACKCHANNEL_LOGOUT_PATH: &str = "/.auth/backchannel-logout";
+
+/// Validates a dynamic client's back-channel logout URI. funcd registers its clients dynamically and names its edge's
+/// back-channel logout path (funcd ADR-0377), so a dynamic client may name that path, over http or https, and nothing
+/// else: upstream refuses the field for every dynamic client, so that a registration cannot point rauthy at any address.
+fn validate_dyn_backchannel_logout_uri(opt: Option<String>) -> Result<Option<String>, ErrorResponse> {
+    let Some(uri) = opt.filter(|uri| !uri.is_empty()) else {
+        return Ok(None);
+    };
+    let refused = || {
+        ErrorResponse::new(
             ErrorResponseType::BadRequest,
-            "`backchannel_logout_uri` is not supported for dynamic clients",
-        ));
+            "`backchannel_logout_uri` of a dynamic client must be an http(s) URI whose path is /.auth/backchannel-logout",
+        )
+    };
+    let url = Url::parse(&uri).map_err(|_| refused())?;
+    if !matches!(url.scheme(), "http" | "https")
+        || url.host_str().is_none_or(str::is_empty)
+        || url.path() != FUNCD_BACKCHANNEL_LOGOUT_PATH
+        || url.query().is_some()
+        || url.fragment().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return Err(refused());
     }
-    Ok(())
+    Ok(Some(uri))
 }
 
 pub fn validate_dyn_client_redirect_uri(url: &str) -> Result<(), ErrorResponse> {
@@ -2158,8 +2176,8 @@ impl Client {
             .default_scopes
             .join(",");
 
-        // Dynamic registration accepts only validated redirect URIs and no backchannel callback.
-        validate_no_backchannel_logout_uri(&req.backchannel_logout_uri)?;
+        // Dynamic registration accepts only validated redirect URIs, and a backchannel callback only on funcd's path.
+        let backchannel_logout_uri = validate_dyn_backchannel_logout_uri(req.backchannel_logout_uri)?;
 
         let mut redirect_uris = Vec::with_capacity(req.redirect_uris.len());
         for uri in req.redirect_uris {
@@ -2205,6 +2223,7 @@ impl Client {
             force_mfa: false,
             client_uri: req.client_uri,
             contacts: req.contacts.map(|c| c.join(",")).filter(|c| !c.is_empty()),
+            backchannel_logout_uri,
             ..Default::default()
         })
     }
@@ -2302,21 +2321,28 @@ pub(crate) mod tests {
     use actix_web::test::TestRequest;
 
     #[test]
-    fn test_validate_no_backchannel_logout_uri() {
-        // the field is rejected entirely for dynamic clients (SSRF surface, see fork-todo.md)
-        assert!(validate_no_backchannel_logout_uri(&None).is_ok());
-        assert!(
-            validate_no_backchannel_logout_uri(&Some("https://app.example.com/logout".to_string()))
-                .is_err()
-        );
-        assert!(
-            validate_no_backchannel_logout_uri(&Some("https://169.254.169.254/".to_string()))
-                .is_err()
-        );
-        assert!(
-            validate_no_backchannel_logout_uri(&Some("http://127.0.0.1:8080/".to_string()))
-                .is_err()
-        );
+    fn test_validate_dyn_backchannel_logout_uri() {
+        let ok = |uri: &str| validate_dyn_backchannel_logout_uri(Some(uri.to_string()));
+        assert_eq!(validate_dyn_backchannel_logout_uri(None).unwrap(), None);
+        assert_eq!(validate_dyn_backchannel_logout_uri(Some(String::new())).unwrap(), None);
+        for uri in [
+            "https://app.example.com/.auth/backchannel-logout",
+            "http://10.63.0.1:8081/.auth/backchannel-logout",
+        ] {
+            assert_eq!(ok(uri).unwrap(), Some(uri.to_string()));
+        }
+        for uri in [
+            "https://app.example.com/logout",
+            "https://169.254.169.254/",
+            "http://127.0.0.1:8080/",
+            "https://app.example.com/.auth/backchannel-logout?x=1",
+            "https://app.example.com/.auth/backchannel-logout#x",
+            "https://user:pass@app.example.com/.auth/backchannel-logout",
+            "ftp://app.example.com/.auth/backchannel-logout",
+            "not a uri",
+        ] {
+            assert!(ok(uri).is_err(), "{uri} must be refused");
+        }
     }
 
     #[test]

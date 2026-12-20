@@ -40,11 +40,18 @@ rauthy with every user-facing page in funcd's look. The `funcd-ui` branch is an 
   funcd's lockup otherwise. rauthy keeps an SVG logo as SVG, which mail clients do not show, so a branding
   that wants its logo in the emails gives a PNG or a JPEG. The subject and heading prefix and the sender
   name are config: set `EMAIL_SUB_PREFIX` and `SMTP_FROM`.
+- **Back-channel logout for dynamic clients**: upstream refuses `backchannel_logout_uri` on every
+  dynamically registered client, so that a registration cannot point rauthy at any address. funcd
+  registers its clients dynamically, and its edge takes logout tokens on `/.auth/backchannel-logout`
+  (funcd ADR-0377), so a dynamic client may name an http(s) URI with exactly that path and no query
+  (`validate_dyn_backchannel_logout_uri` in `src/data/src/entity/clients.rs`); any other is refused,
+  as upstream refuses them all. funcd's fence on the engine bounds what rauthy can reach.
 - **Left as upstream**: the admin UI (layout kept, colors remapped), the FedCM test page, the backend's
   plain 429 and "blocked" pages, and the admin's custom mails (their own inline HTML).
 
 Each page keeps upstream's instance `<script>` byte-identical; funcd's imports sit in a separate
-`<script module>`. Auth logic is never forked, and a rebase conflicts only on markup.
+`<script module>`. Auth logic is forked in one place, the dynamic clients' back-channel logout URI above;
+elsewhere a rebase conflicts only on markup.
 
 ## The guard
 
