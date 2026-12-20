@@ -8,12 +8,12 @@
         <link rel="stylesheet" href="/auth/v1/theme/{{client_id}}/{{theme_ts}}" />
         <!--
             Changed by the funcd Authors: the browser shows a page's first title. A login page's
-            names its client before the page's script runs, each page's own comes next, and funcd
-            is the default, last.
+            names its client before the page's script runs, rauthy's own as the account, each page's
+            own comes next, and funcd is the default, last.
         -->
         {%- for name in templates -%}{%- if name.id() == "tpl_client_name" -%}
         <!-- prettier-ignore -->
-        <title>Login: {{ name.inner() }}</title>
+        <title>Login: {% if client_id == "rauthy" %}User Account{% else %}{{ name.inner() }}{% endif %}</title>
         {%- endif -%}{%- endfor %} %sveltekit.head%
         <title>funcd</title>
     </head>
