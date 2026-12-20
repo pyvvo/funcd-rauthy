@@ -756,6 +756,7 @@ fn api_services() -> actix_web::Scope {
                 .service(users::post_otp_auth_start_login)
                 .service(users::post_otp_auth_resend)
                 .service(users::post_otp_auth_finish_login)
+                .service(html::get_funcd_email_logo) // changed by the funcd Authors: before the catch-all
                 .service(html::get_static_assets), // catch-all GET routes
         )
 }

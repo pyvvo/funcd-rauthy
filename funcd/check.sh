@@ -3,7 +3,8 @@
 # the branch is rebased on:   funcd/check.sh v0.37.2
 #
 # 1. The branch only touches the funcd allowlist (styles, assets, the funcd
-#    component folder, and the markup of the user-facing auth pages).
+#    component folder, the markup of the user-facing auth pages, and the route
+#    of the emails' logo in rauthy's server).
 # 2. The instance <script> of every rewritten page is byte-identical to
 #    upstream: auth logic (CSRF, PoW, WebAuthn, redirects) is never forked.
 # 3. Every static asset we add ships .br/.gz siblings: rauthy's asset handler
@@ -39,6 +40,7 @@ pages=(
 allow='^(funcd/.*'
 allow+='|\.github/workflows/funcd-[a-z-]+\.yml'
 allow+='|frontend/svelte\.config\.js'
+allow+='|src/api/src/html\.rs|src/bin/src/server\.rs|src/data/src/entity/logos\.rs'
 allow+='|frontend/src/app\.html'
 allow+='|frontend/src/css/(funcd|global)\.css'
 allow+='|frontend/src/lib/funcd/.*'

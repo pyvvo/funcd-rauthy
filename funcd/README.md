@@ -1,7 +1,7 @@
 # funcd-rauthy
 
 rauthy with every user-facing page in funcd's look. The `funcd-ui` branch is an upstream tag
-(now `v0.37.2`) plus this series; nothing else of rauthy is forked.
+(now `v0.37.2`) plus this series. Of rauthy's server, only the route of the emails' logo is forked.
 
 ## What the series changes
 
@@ -25,18 +25,21 @@ rauthy with every user-facing page in funcd's look. The `funcd-ui` branch is an 
   rauthy's), so the shell asks for the logo only when the timestamp is set. rauthy's own pages show
   the logo of its own client `rauthy` when it has one, else funcd's: the password reset page knows its
   timestamp, and the others ask for it. `app.html` marks the pages whose logo may not be funcd's, so
-  the header stays unseen until it knows which logo it shows. The emails keep funcd's lockup: rauthy
-  renders them with no client and no logo.
+  the header stays unseen until it knows which logo it shows. The tab's icon follows that logo, and
+  rauthy's own login names its client as the user account, in the page's language.
 - **Pages in the shell**: login (`oidc/authorize`), registration, password-reset request, password set /
   activation, e-mail change confirmation, home, logout, device authorization, login revoke, the error
   pages (`lib/Error.svelte`), the OIDC and upstream-provider callbacks, and the account dashboard. The
   dashboard is restyled from its route, so `lib/account` stays upstream's.
 - **E-mails**: written in [MJML](https://mjml.io) under `funcd/email/src` and compiled into rauthy's
   askama templates (`templates/email/*.html`, see "Mails" below). The client theme rauthy passes in is
-  not used: the values are written out, since mail clients drop CSS variables. The funcd lockup is a PNG
-  served from the issuer (`<issuer>assets/funcd-email.png`); a mail client that cannot reach the issuer
-  shows its alt text. The subject and heading prefix and the sender name are config: set
-  `EMAIL_SUB_PREFIX` and `SMTP_FROM`.
+  not used: the values are written out, since mail clients drop CSS variables. The logo is a PNG served
+  from the issuer at `<issuer>assets/funcd-email.png`, the one route of rauthy's server that the fork
+  changes (`get_funcd_email_logo`, `Logo::email_png`): it answers the logo of rauthy's own pages, rauthy's
+  own client's, when it is a raster image, fitted into the emails' 132 × 34 box at twice that size, and
+  funcd's lockup otherwise. rauthy keeps an SVG logo as SVG, which mail clients do not show, so a branding
+  that wants its logo in the emails gives a PNG or a JPEG. The subject and heading prefix and the sender
+  name are config: set `EMAIL_SUB_PREFIX` and `SMTP_FROM`.
 - **Left as upstream**: the admin UI (layout kept, colors remapped), the FedCM test page, the backend's
   plain 429 and "blocked" pages, and the admin's custom mails (their own inline HTML).
 

@@ -591,7 +591,11 @@
 </script>
 
 <svelte:head>
-    <title>Login: {clientName || clientId}</title>
+    <title
+        >Login: {clientId === 'rauthy'
+            ? t?.account.account || 'User Account'
+            : clientName || clientId}</title
+    >
 </svelte:head>
 
 <Template id={TPL_AUTH_PROVIDERS} bind:value={providers} />
@@ -613,7 +617,7 @@
 
 <FuncdAuthShell
     title={t.authorize.login}
-    subtitle={clientName || clientId}
+    subtitle={clientId === 'rauthy' ? t.account.account : clientName || clientId}
     homeHref={clientUriNormalized || undefined}
     homeLabel="Client Home Page"
     {clientId}

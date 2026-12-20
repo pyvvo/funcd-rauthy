@@ -620,3 +620,35 @@ impl Logo {
         Ok(sanitized)
     }
 }
+
+// Changed by the funcd Authors: the logo of rauthy's emails (funcd/README.md). Its box is the size at which the emails
+// show it, twice over for sharp screens.
+const EMAIL_LOGO_WIDTH: u32 = 264;
+const EMAIL_LOGO_HEIGHT: u32 = 68;
+
+impl Logo {
+    /// email_png is the logo of client id as a PNG for rauthy's emails, fitted into their logo's box against its left
+    /// edge, or None when the client has no raster logo: mail clients take PNG, and many take no SVG or WebP.
+    pub async fn email_png(id: &str) -> Option<Vec<u8>> {
+        let logo = Self::find_cached(id, &LogoType::Client).await.ok()?;
+        if logo.content_type == "image/svg+xml" {
+            return None;
+        }
+        let img = image::load_from_memory(&logo.data)
+            .ok()?
+            .resize(EMAIL_LOGO_WIDTH, EMAIL_LOGO_HEIGHT, FilterType::Lanczos3)
+            .to_rgba8();
+        let mut canvas = image::RgbaImage::new(EMAIL_LOGO_WIDTH, EMAIL_LOGO_HEIGHT);
+        image::imageops::overlay(
+            &mut canvas,
+            &img,
+            0,
+            i64::from((EMAIL_LOGO_HEIGHT - img.height()) / 2),
+        );
+        let mut png = Cursor::new(Vec::new());
+        DynamicImage::ImageRgba8(canvas)
+            .write_to(&mut png, ImageFormat::Png)
+            .ok()?;
+        Some(png.into_inner())
+    }
+}
