@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.3.1...funcd-rauthy-v0.4.0) (2026-12-20)
+
+
+### Features
+
+* **email:** the emails show the logo of rauthy's own pages ([b947c88](https://github.com/pyvvo/funcd-rauthy/commit/b947c88f7f8357bc165e563f4ac63094dc0579bc))
+* **ui:** rauthy's own login names its client as the user account ([b947c88](https://github.com/pyvvo/funcd-rauthy/commit/b947c88f7f8357bc165e563f4ac63094dc0579bc))
+
 ## [0.3.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.3.0...funcd-rauthy-v0.3.1) (2026-12-20)
 
 
