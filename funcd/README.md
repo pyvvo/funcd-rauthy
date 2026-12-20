@@ -8,21 +8,25 @@ rauthy with every user-facing page in funcd's look. The `funcd-ui` branch is an 
 - **Design layer**: `frontend/src/css/funcd.css` holds funcd-frontend's tokens (`mantine.theme.ts`:
   primary `#6c5ce7`, primary-tinted neutrals, radius scale; `theme.css`: the page tint) and re-expresses
   every rauthy theme variable in them. That is funcd's look, the default: it outranks the theme CSS that
-  rauthy serves on every page whose client has no theme of its own, and always in the admin UI and on
-  rauthy's own pages (client `rauthy`), so a theme set for `rauthy`, upstream's fallback for every
-  client, shows on no page. A client with its own theme (`PUT /auth/v1/theme/{client_id}`)
-  shows it on its login page, in light and dark: `app.html` sets `data-theme-source="client"` on the
-  body, the theme's variables apply as served, and the funcd tokens are derived from them, so the funcd
-  shell takes the client's colors and border radius. rauthy stamps a client without a theme with the
-  build time (`ThemeCssFull::find_theme_ts`); that is how the page tells the two apart, and the guard
+  rauthy serves on every page whose client has no theme. A client with its own theme
+  (`PUT /auth/v1/theme/{client_id}`) shows it on its login page, in light and dark: `app.html` sets
+  `data-theme-source="client"` on the body, the theme's variables apply as served, and the funcd
+  tokens are derived from them, so the funcd shell takes the client's colors and border radius. A theme
+  of rauthy's own client `rauthy`, which funcd-addons' branding without host sets, shows on rauthy's own
+  pages (password reset, a new password, registration, account, the logout confirmation, the admin UI);
+  a client without a theme of its own keeps funcd's look. rauthy stamps a client without a theme with
+  the build time (`ThemeCssFull::find_theme_ts`); that is how the page tells them apart, and the guard
   checks that it still does. Roboto ships self-hosted.
 - **Shell**: `frontend/src/lib/funcd/FuncdAuthShell.svelte` draws funcd's header (the mark and the
   wordmark in the text color, as on the docs site; a feature pill for language and theme) and one card.
   On a login page whose client has a logo of its own (`PUT /auth/v1/clients/{id}/logo`), the client's
-  logo takes the place of funcd's mark and wordmark; a client without one, and rauthy's own pages, keep
-  funcd's. rauthy leaves the page's logo timestamp empty for a client without a logo (its logo route
-  would answer with rauthy's), so the shell asks for the logo only when the timestamp is set, and
-  `app.html` copies it on the body so funcd's logo stays unseen until the client's is drawn.
+  logo takes the place of funcd's mark and wordmark; a client without one keeps funcd's. rauthy leaves
+  the page's logo timestamp empty for a client without a logo (its logo route would answer with
+  rauthy's), so the shell asks for the logo only when the timestamp is set. rauthy's own pages show
+  the logo of its own client `rauthy` when it has one, else funcd's: the password reset page knows its
+  timestamp, and the others ask for it. `app.html` marks the pages whose logo may not be funcd's, so
+  the header stays unseen until it knows which logo it shows. The emails keep funcd's lockup: rauthy
+  renders them with no client and no logo.
 - **Pages in the shell**: login (`oidc/authorize`), registration, password-reset request, password set /
   activation, e-mail change confirmation, home, logout, device authorization, login revoke, the error
   pages (`lib/Error.svelte`), the OIDC and upstream-provider callbacks, and the account dashboard. The
