@@ -4,11 +4,18 @@
         <meta charset="utf-8" />
         <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <!-- Changed by the funcd Authors: the default page title. -->
-        <title>funcd</title>
         <link rel="icon" href="%sveltekit.assets%/assets/rauthy_light.svg" />
         <link rel="stylesheet" href="/auth/v1/theme/{{client_id}}/{{theme_ts}}" />
-        %sveltekit.head%
+        <!--
+            Changed by the funcd Authors: the browser shows a page's first title. A login page's
+            names its client before the page's script runs, each page's own comes next, and funcd
+            is the default, last.
+        -->
+        {%- for name in templates -%}{%- if name.id() == "tpl_client_name" -%}
+        <!-- prettier-ignore -->
+        <title>Login: {{ name.inner() }}</title>
+        {%- endif -%}{%- endfor %} %sveltekit.head%
+        <title>funcd</title>
     </head>
     <!--
         Changed by the funcd Authors: data-theme-source tells funcd.css whether the page's client

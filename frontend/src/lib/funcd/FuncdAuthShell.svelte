@@ -53,6 +53,13 @@
     let logo = $state<'loading' | 'shown' | 'failed'>('loading');
     let mounted = $state(false);
 
+    // The tab's icon follows the logo the header shows, and keeps funcd's mark otherwise.
+    const shown = () => {
+        logo = 'shown';
+        const icon = document.head.querySelector<HTMLLinkElement>('link[rel~="icon"]');
+        if (icon && clientLogo) icon.href = clientLogo;
+    };
+
     onMount(() => (mounted = true));
 </script>
 
@@ -68,7 +75,7 @@
                     class="clientLogo"
                     src={clientLogo}
                     alt="Client Logo"
-                    onload={() => (logo = 'shown')}
+                    onload={shown}
                     onerror={() => (logo = 'failed')}
                 />
             {:else}
