@@ -60,7 +60,12 @@
 
 <Template id={TPL_CLIENT_LOGO_UPDATED} bind:value={clientLogoUpdated} />
 
-<FuncdAuthShell title={t.passwordReset.passwordReset} subtitle={t.authorize.passwordResetDesc}>
+<FuncdAuthShell
+    title={t.passwordReset.passwordReset}
+    subtitle={t.authorize.passwordResetDesc}
+    clientId="rauthy"
+    {clientLogoUpdated}
+>
     <Form action="/auth/v1/users/request_reset" {onSubmit} withPowAs="pow">
         <div class="stack">
             <Input

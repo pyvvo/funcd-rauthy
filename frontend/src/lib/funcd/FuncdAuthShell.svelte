@@ -32,24 +32,25 @@
         maxWidth?: string;
         // false when the page renders its own language/theme controls (the account dashboard)
         controls?: boolean;
-        // the login page's client and its template tpl_client_logo_updated, which is empty (NaN)
-        // when the client has no logo of its own
+        // the page's client and its template tpl_client_logo_updated, empty (NaN) when the client has
+        // no logo of its own: the login page's client, or rauthy's own on the password reset page
         clientId?: string;
         clientLogoUpdated?: number;
         children: Snippet;
         below?: Snippet;
     } = $props();
 
-    // A client's own logo takes funcd's place in the header; rauthy's pages keep funcd's.
+    // A client's own logo takes funcd's place in the header. A page that names no client is rauthy's
+    // own: it asks for the logo of rauthy's own client, which a branding without host sets, and keeps
+    // funcd's when there is none. The header stays unseen until it knows the logo it shows.
     let clientLogo = $derived(
-        clientId &&
-            clientId !== 'rauthy' &&
-            clientLogoUpdated !== undefined &&
-            clientLogoUpdated > -1
-            ? `/auth/v1/clients/${clientId}/logo?updated=${clientLogoUpdated}`
-            : undefined,
+        clientLogoUpdated === undefined
+            ? '/auth/v1/clients/rauthy/logo'
+            : clientId && clientLogoUpdated > -1
+              ? `/auth/v1/clients/${clientId}/logo?updated=${clientLogoUpdated}`
+              : undefined,
     );
-    let clientLogoFailed = $state(false);
+    let logo = $state<'loading' | 'shown' | 'failed'>('loading');
     let mounted = $state(false);
 
     onMount(() => (mounted = true));
@@ -57,13 +58,18 @@
 
 <div class="page">
     <header class="header">
-        <div class="brand" class:mounted>
-            {#if clientLogo && !clientLogoFailed}
+        <div
+            class="brand"
+            class:mounted
+            class:pending={mounted && clientLogo && logo === 'loading'}
+        >
+            {#if mounted && clientLogo && logo !== 'failed'}
                 <img
                     class="clientLogo"
                     src={clientLogo}
                     alt="Client Logo"
-                    onerror={() => (clientLogoFailed = true)}
+                    onload={() => (logo = 'shown')}
+                    onerror={() => (logo = 'failed')}
                 />
             {:else}
                 <FuncdLogo size={30} />
@@ -143,8 +149,11 @@
         gap: 10px;
     }
 
-    /* the server marks a login page whose client has a logo (app.html): funcd's waits unseen until mount */
-    :global(body[data-client-logo]:not([data-client-logo=''])) .brand:not(.mounted) {
+    /* the server marks a page whose logo may not be funcd's (app.html): the brand waits unseen until
+       mount, then until the logo it shows has loaded */
+    :global(body[data-client-logo]:not([data-client-logo=''])) .brand:not(.mounted),
+    :global(body[data-own-page='1']) .brand:not(.mounted),
+    .brand.pending {
         visibility: hidden;
     }
 
