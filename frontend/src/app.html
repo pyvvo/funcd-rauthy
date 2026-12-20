@@ -14,9 +14,12 @@
         Changed by the funcd Authors: data-theme-source tells funcd.css whether the page's client
         has a theme of its own. rauthy stamps a client without one with the build time
         (ThemeCssFull::find_theme_ts), and its own pages (client rauthy) keep funcd's look.
+        data-client-logo holds the login page's tpl_client_logo_updated, which rauthy leaves empty for
+        a client without a logo of its own: the header hides funcd's logo until it draws the client's.
     -->
     <body
         data-theme-source='{% if client_id != "rauthy" && theme_ts != rauthy_common::constants::BUILD_TIME.timestamp() %}client{% else %}funcd{% endif %}'
+        data-client-logo='{%- for tpl in templates -%}{%- if client_id != "rauthy" && tpl.id() == "tpl_client_logo_updated" -%}{{ tpl.inner() }}{%- endif -%}{%- endfor -%}'
     >
         <div class="hidden" aria-hidden="true">
             {%- for tpl in templates -%}

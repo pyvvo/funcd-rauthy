@@ -6,7 +6,7 @@
     // rendered inside it (Input, InputPassword, Button levels, Options,
     // PasswordPolicy) to funcd's Mantine metrics, so the page files keep
     // using the upstream components and their logic unchanged.
-    import { type Snippet } from 'svelte';
+    import { onMount, type Snippet } from 'svelte';
     import LangSelector from '$lib5/LangSelector.svelte';
     import ThemeSwitch from '$lib5/ThemeSwitch.svelte';
     import IconHome from '$icons/IconHome.svelte';
@@ -20,6 +20,8 @@
         homeLabel = 'Home',
         maxWidth = '26rem',
         controls = true,
+        clientId,
+        clientLogoUpdated,
         children,
         below,
     }: {
@@ -30,16 +32,43 @@
         maxWidth?: string;
         // false when the page renders its own language/theme controls (the account dashboard)
         controls?: boolean;
+        // the login page's client and its template tpl_client_logo_updated, which is empty (NaN)
+        // when the client has no logo of its own
+        clientId?: string;
+        clientLogoUpdated?: number;
         children: Snippet;
         below?: Snippet;
     } = $props();
+
+    // A client's own logo takes funcd's place in the header; rauthy's pages keep funcd's.
+    let clientLogo = $derived(
+        clientId &&
+            clientId !== 'rauthy' &&
+            clientLogoUpdated !== undefined &&
+            clientLogoUpdated > -1
+            ? `/auth/v1/clients/${clientId}/logo?updated=${clientLogoUpdated}`
+            : undefined,
+    );
+    let clientLogoFailed = $state(false);
+    let mounted = $state(false);
+
+    onMount(() => (mounted = true));
 </script>
 
 <div class="page">
     <header class="header">
-        <div class="brand">
-            <FuncdLogo size={30} />
-            <FuncdWordmark width={88} />
+        <div class="brand" class:mounted>
+            {#if clientLogo && !clientLogoFailed}
+                <img
+                    class="clientLogo"
+                    src={clientLogo}
+                    alt="Client Logo"
+                    onerror={() => (clientLogoFailed = true)}
+                />
+            {:else}
+                <FuncdLogo size={30} />
+                <FuncdWordmark width={88} />
+            {/if}
         </div>
         {#if controls}
             <div class="featureBar">
@@ -112,6 +141,18 @@
         display: flex;
         align-items: center;
         gap: 10px;
+    }
+
+    /* the server marks a login page whose client has a logo (app.html): funcd's waits unseen until mount */
+    :global(body[data-client-logo]:not([data-client-logo=''])) .brand:not(.mounted) {
+        visibility: hidden;
+    }
+
+    .clientLogo {
+        display: block;
+        height: 30px;
+        max-width: 160px;
+        object-fit: contain;
     }
 
     .featureBar {

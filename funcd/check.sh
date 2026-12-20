@@ -13,6 +13,9 @@
 # 5. rauthy still stamps a client without a theme of its own with the build
 #    time: app.html compares the page's theme_ts with it to tell a client's own
 #    theme from rauthy's default.
+# 6. rauthy still leaves the login page's tpl_client_logo_updated empty for a
+#    client without a logo of its own (the logo route falls back to rauthy's):
+#    the header shows a client's logo in place of funcd's only when it is set.
 set -euo pipefail
 
 UPSTREAM="${1:?usage: funcd/check.sh <upstream-tag>}"
@@ -84,6 +87,15 @@ theme=src/data/src/entity/theme.rs
 if ! grep -qF 'last_update: BUILD_TIME.timestamp(),' "$theme" ||
     ! grep -qF 'Ok(Self::find_with_default(client_id).await?.last_update)' "$theme"; then
     echo "$theme no longer gives a client without a theme the build time: see frontend/src/app.html"
+    fail=1
+fi
+
+if ! grep -qF 'let logo_updated = Logo::find_updated(&client.id, &LogoType::Client).await?;' src/api/src/oidc.rs ||
+    ! grep -qF '"SELECT updated FROM client_logos WHERE client_id = $1 AND (res = $2 OR res = $3)"' \
+        src/data/src/entity/logos.rs ||
+    ! grep -qF 'Self::ClientLogoUpdated(i) => i.map(|i| i.to_string()).unwrap_or_default(),' \
+        src/data/src/html/templates.rs; then
+    echo "the login page's tpl_client_logo_updated may no longer be empty without a client logo: see FuncdAuthShell.svelte"
     fail=1
 fi
 
