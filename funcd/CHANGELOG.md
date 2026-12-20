@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.4.1...funcd-rauthy-v0.4.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **dyn-clients:** a dynamic client may name funcd's back-channel logout path ([#22](https://github.com/pyvvo/funcd-rauthy/issues/22)) ([3b27ea4](https://github.com/pyvvo/funcd-rauthy/commit/3b27ea46ae77684395111685a25eea3598bb1855))
+
 ## [0.4.1](https://github.com/pyvvo/funcd-rauthy/compare/funcd-rauthy-v0.4.0...funcd-rauthy-v0.4.1) (2026-12-20)
 
 
